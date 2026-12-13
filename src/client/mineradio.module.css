@@ -1831,6 +1831,98 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
   -webkit-backdrop-filter: none !important;
 }
 
+/* ---------- dsh-market (community market, `dshmarket` package) ----------
+   The community market is a separate plugin that mounts its own route into the
+   page. Its classes are CSS-module hashed (`nUhMVa_card`, …) but the HASH IS
+   THE ONLY VOLATILE PART — the semantic suffix is stable, so `[class*='card']`
+   style substring matching survives its releases, and its root exposes
+   `data-dsh-market-root`.
+
+   The overlap report: sponsor banner, sticky head, find overlay and popovers
+   all sit ON TOP of the card list, and several of them paint an OPAQUE
+   `--dsw-alias-bg-layer-1` / `#fff` fill (measured: `sponsorPop`). Two
+   translucent layers with no blur between them show the layer underneath
+   through the upper one, so text from the list collides with text from the
+   panel. The rule for every stacked layer here is therefore: give the UPPER
+   layer a real frosted backdrop, so it blurs whatever is under it.
+
+   Split by role, not by one blanket rule:
+     - overlays / popovers / sticky furniture  -> stronger blur (1.4x) because
+       they float over the busiest region and must fully separate;
+     - ordinary cards in the list              -> panel blur, so the ambient
+       bloom behind the list does not eat their text.
+   Both drop the blur under the performance gate. ---------- */
+[data-dsh-aqua] [data-dsh-market-root] [class*='fpOverlay'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPop'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='fpDialog'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='lightbox'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='stickyHead'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='opPanel'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='notice'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='moveNotice'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='favoritesStaleBar'] {
+  background: var(--dsh-aqua-glass-card-light) !important;
+  border-color: rgba(122, 86, 28, 0.30) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-light) !important;
+  backdrop-filter: blur(calc(var(--dsh-aqua-blur, 22px) * 1.4)) saturate(1.28) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(calc(var(--dsh-aqua-blur, 22px) * 1.4)) saturate(1.28) brightness(1.05) !important;
+}
+
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='fpOverlay'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='sponsorPop'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='fpDialog'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='lightbox'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='stickyHead'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='opPanel'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='notice'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='moveNotice'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='favoritesStaleBar'] {
+  background: var(--dsh-aqua-glass-card-dark) !important;
+  border-color: rgba(0, 245, 212, 0.20) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-dark) !important;
+}
+
+/* List cards and their larger relatives: material, but not the overlay weight.
+   `:not` keeps the market's inner text parts (name / desc / meta / tags) from
+   growing a plate of their own — the same mistake the built-in market had. */
+[data-dsh-aqua] [data-dsh-market-root] [class*='card']:not([class*='cardName'], [class*='cardDesc'], [class*='cardMeta'], [class*='cardTitle'], [class*='cardBody'], [class*='cardText'], [class*='cardHead'], [class*='cardFoot'], [class*='cardShot'], [class*='cardTag']),
+[data-dsh-aqua] [data-dsh-market-root] [class*='irow']:not([class*='irowStatus']),
+[data-dsh-aqua] [data-dsh-market-root] [class*='groupRow'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='backupCard'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='actionCardPkg'] {
+  background: var(--dsh-aqua-glass-card-light) !important;
+  border-color: rgba(122, 86, 28, 0.28) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-light) !important;
+  backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.22) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.22) brightness(1.04) !important;
+}
+
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='card']:not([class*='cardName'], [class*='cardDesc'], [class*='cardMeta'], [class*='cardTitle'], [class*='cardBody'], [class*='cardText'], [class*='cardHead'], [class*='cardFoot'], [class*='cardShot'], [class*='cardTag']),
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='irow']:not([class*='irowStatus']),
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='groupRow'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='backupCard'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='actionCardPkg'] {
+  background: var(--dsh-aqua-glass-card-dark) !important;
+  border-color: rgba(0, 245, 212, 0.18) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-dark) !important;
+}
+
+/* Performance mode: no blur anywhere in the market, tint stays. */
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='fpOverlay'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='sponsorPop'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='fpDialog'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='lightbox'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='stickyHead'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='opPanel'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='notice'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='card'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='irow'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='groupRow'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='backupCard'] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* ---------- Reduced motion: keep the static look, drop every effect. ---------- */
 @media (prefers-reduced-motion: reduce) {
   [data-dsh-float] [data-phase='hero'],
