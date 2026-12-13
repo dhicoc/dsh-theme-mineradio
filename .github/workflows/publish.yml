@@ -7,14 +7,23 @@ name: Publish to npm
 # 说明：lib/ 产物（含 minify 后的 lib/client.js）已随仓库提交，发布路径不构建、
 # 不安装依赖，因此不受 devDependencies 里新旧 client 包混线的 peer 解析影响。
 #
-# 幂等：`gh release create` 会同时推 tag 和发 release，两个触发器都会命中。
-# 发布步骤前先查 registry，该版本已存在则跳过，避免第二次触发 409 Conflict。
+# 幂等：`gh release create` 会同时推 tag 和发 release，两个触发器都会命中，
+# 而且几乎同一秒启动。只靠"发布前查 registry"仍会撞竞态——两边都查到"不存在"，
+# 然后都去 publish，后者 409。这里用两层：
+#   1. concurrency 让同一 tag 的两次触发串行（后来的排队，不并发跑）；
+#   2. 发布前查 registry 跳过已存在版本；
+#   3. 万一仍然 409（对方刚提交完），把它当作成功——版本已经在 registry 上了。
 on:
   release:
     types: [published]
   push:
     tags:
       - 'v*'
+
+concurrency:
+  # 同一个 tag（release 与 push 各一次）归到同一组，串行执行。
+  group: npm-publish-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -34,11 +43,9 @@ jobs:
 
       - name: Check whether this version is already on npm
         id: exists
-        # `gh release create` pushes the tag AND publishes the release, so both
-        # triggers below fire for one logical release. The second run used to
-        # die with `E409 Conflict - Cannot publish over previously staged
-        # version`. Publishing is idempotent per version, so skip when the
-        # registry already has it instead of relying on trigger de-duplication.
+        # Publishing is idempotent per version, so skip when the registry
+        # already has it. With the concurrency group above, the second run
+        # starts only after the first one finished, so this check is reliable.
         run: |
           set -eu
           version="$(node -p "require('./package.json').version")"
@@ -54,6 +61,20 @@ jobs:
 
       - name: Publish to npm
         if: steps.exists.outputs.already-published == 'false'
-        run: npm publish --access public
+        # A 409 here means the same version landed between the check and the
+        # publish (a raced run without the concurrency group, or a manual
+        # publish). The registry then already holds the intended artifact, so
+        # treat that one error code as success instead of failing the release.
+        run: |
+          set -uo pipefail
+          log="$(mktemp)"
+          if npm publish --access public 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          if grep -q 'E409' "$log" && grep -q 'Cannot publish over' "$log"; then
+            echo "::warning::npm already has this version (E409); treating as success."
+            exit 0
+          fi
+          exit 1
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
