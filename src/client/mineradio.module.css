@@ -1727,6 +1727,49 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
   background-color: transparent !important;
 }
 
+/* ---------- dsh-market cards: frosted glass where panes overlap ----------
+   The plugin market's own `.card` paints an OPAQUE token fill
+   (`--dsw-alias-interactive-bg-hover`), so cards sitting over the ambient fluid
+   — or overlapping the sponsor banner / each other — read as flat slabs and the
+   text underneath the bloom loses contrast. The market ships stable data hooks
+   (`data-market-entry`, `data-market-version`, `data-market-detail`); stamp the
+   family glass on those faces and REPLACE the opaque fill with a translucent one
+   so the stronger backdrop blur has something to actually frost.
+
+   Why blur is stronger here than on ordinary glass: these cards stack over the
+   brightest part of the champagne bloom (and over the sponsor banner), so the
+   backdrop carries more high-frequency light. 1.35x the panel blur smears it
+   into an even wash; `saturate`/`brightness` keep the champagne tint readable
+   instead of grey. Same veil/shadow recipe as every other family pane, so the
+   market looks cut from the same sheet of glass. The card's own absolute
+   `cardOpen::after` hit-area only covers the card itself, so a backdrop-filter
+   here does not re-anchor any overflowing popup. ---------- */
+[data-dsh-aqua] [data-market-entry],
+[data-dsh-aqua] [data-market-version],
+[data-dsh-aqua] [data-market-detail] {
+  background: var(--dsh-aqua-glass-card-light) !important;
+  border-color: rgba(122, 86, 28, 0.30) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-light) !important;
+  backdrop-filter: blur(calc(var(--dsh-aqua-blur, 22px) * 1.35)) saturate(1.28) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(calc(var(--dsh-aqua-blur, 22px) * 1.35)) saturate(1.28) brightness(1.05) !important;
+}
+
+[data-dsh-aqua] body[data-ds-dark-theme] [data-market-entry],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-market-version],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-market-detail] {
+  background: var(--dsh-aqua-glass-card-dark) !important;
+  border-color: rgba(0, 245, 212, 0.20) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-dark) !important;
+}
+
+/* Performance mode honours the user's choice: drop the blur, keep the tint. */
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-market-entry],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-market-version],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-market-detail] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* ---------- Reduced motion: keep the static look, drop every effect. ---------- */
 @media (prefers-reduced-motion: reduce) {
   [data-dsh-float] [data-phase='hero'],
