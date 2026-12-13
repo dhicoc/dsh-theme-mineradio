@@ -1,6 +1,23 @@
 # Agent Note: Incremental role census and seam stamping for issue #12
 
-Status: implemented; source-level browser verification complete, integration build and deployed verification delegated to lead.
+Status: implemented
+
+## Problem
+
+Issue #12：角色 census 每次属性变化触发整棵 DOM 枚举、几何读与写交错导致布局抖动；seam observer 对纯文本 childList 变化也跑全部 document selector。详见下方「Reproduced causes before the fix」。
+
+## Decision
+
+以增量、按子树失效的 census 与定向 seam 观察替代全量扫描；具体条目见下方「Decisions」（role census / seam stamper）。
+
+## Alternatives considered
+
+- 维持 300 ms 全根定时扫描：简单但每次属性变化都全量枚举 DOM，性能不达标。见下方对照表中的基线数据。
+- 每次变化都立即重算全部角色：正确性够但读写交错引发布局抖动，放弃。
+
+## Consequences
+
+源码层浏览器独立测试通过（对照表见下）；集成构建与线上验证由 lead 接手。下方「Ownership and preserved work」记录本 agent 未触碰的边界。
 
 ## Ownership and preserved work
 
