@@ -6,6 +6,9 @@ name: Publish to npm
 #
 # 说明：lib/ 产物（含 minify 后的 lib/client.js）已随仓库提交，发布路径不构建、
 # 不安装依赖，因此不受 devDependencies 里新旧 client 包混线的 peer 解析影响。
+#
+# 幂等：`gh release create` 会同时推 tag 和发 release，两个触发器都会命中。
+# 发布步骤前先查 registry，该版本已存在则跳过，避免第二次触发 409 Conflict。
 on:
   release:
     types: [published]
@@ -29,7 +32,28 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
 
+      - name: Check whether this version is already on npm
+        id: exists
+        # `gh release create` pushes the tag AND publishes the release, so both
+        # triggers below fire for one logical release. The second run used to
+        # die with `E409 Conflict - Cannot publish over previously staged
+        # version`. Publishing is idempotent per version, so skip when the
+        # registry already has it instead of relying on trigger de-duplication.
+        run: |
+          set -eu
+          version="$(node -p "require('./package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "dsh-theme-mineradio@$version" version >/dev/null 2>&1; then
+            echo "already-published=true" >> "$GITHUB_OUTPUT"
+            echo "dsh-theme-mineradio@$version is already on npm; skipping publish."
+          else
+            echo "already-published=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
       - name: Publish to npm
+        if: steps.exists.outputs.already-published == 'false'
         run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

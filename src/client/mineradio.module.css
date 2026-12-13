@@ -158,9 +158,19 @@
    the existing knob at 60% and drops entirely in the performance gate.
    Readability vocabulary (code / terminal / markdown / scrollbar /
    progress) is excluded outright — those keep their stock fill. */
+/* The word-root match is deliberately blunt, so it also lands on INNER PARTS
+   of a card that merely carry "card" in their class name — `cardName`,
+   `cardHead`, `cardMain`, `cardDesc`, `cardId`, `cardFoot`, `cardIdentity`.
+   Painting each of those with the family glass put a pale slab behind ordinary
+   text (measured on the agent-preset picker: the selected card's title, its
+   `standard` id and its body all grew their own plates). Those parts are
+   inside a surface that already carries the material, so they are excluded
+   here and keep their transparent fill. */
 [data-dsh-aqua]
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
-  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel])) {
+  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
+    /* inner parts of a card, not card faces */
+    [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   background: var(--dsh-aqua-glass-card-light);
   box-shadow: var(--dsh-aqua-glass-shadow-light);
   backdrop-filter: blur(calc(var(--dsh-aqua-blur, 24px) * 0.6)) saturate(1.12);
@@ -168,14 +178,16 @@
 
 [data-dsh-aqua] body[data-ds-dark-theme]
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
-  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel])) {
+  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
+    [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   background: var(--dsh-aqua-glass-card-dark);
   box-shadow: var(--dsh-aqua-glass-shadow-dark);
 }
 
 [data-dsh-aqua][data-dsh-aqua-perf='performance']
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
-  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel])) {
+  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
+    [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   backdrop-filter: none;
 }
 
@@ -1725,6 +1737,55 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
 [data-dsh-aqua] [data-dsh-panel-host] [class~='xterm-viewport'],
 [data-dsh-aqua] [data-dsh-panel-host] [class~='xterm-screen'] {
   background-color: transparent !important;
+}
+
+/* ---------- Settings picker cards: selected state must stay glass ----------
+   The host paints a selected picker card (`.cardActive` in the agent-preset
+   section) with `--dsw-alias-bg-module-platform`, a PLATFORM fill token that
+   is a pale near-white in the light ladder. Under the skin it therefore read
+   as an opaque white plate with the card's own label ink on top — the
+   "white block with overlapping text" report. Re-point that token at the
+   family glass so every consumer of it inherits the material instead of the
+   plate; the selected border still carries the selection signal. The
+   `settings-card-fill` token gets the same treatment for the resting state,
+   which is otherwise an opaque layer-2 slab.
+
+   Scoped to the settings surface family (any element carrying a settings
+   container or a picker card) so an unrelated consumer of these tokens
+   elsewhere keeps its stock look. ---------- */
+[data-dsh-aqua] :is([data-settings-section], [class*='settingsSection'], [class*='SettingsSection'], [class*='settingsPanel'], [class*='SettingsPanel']) {
+  --dsw-alias-bg-module-platform: var(--dsh-aqua-glass-card-light);
+  --dsw-alias-settings-card-fill: var(--dsh-aqua-glass-card-light);
+}
+
+[data-dsh-aqua] body[data-ds-dark-theme] :is([data-settings-section], [class*='settingsSection'], [class*='SettingsSection'], [class*='settingsPanel'], [class*='SettingsPanel']) {
+  --dsw-alias-bg-module-platform: var(--dsh-aqua-glass-card-dark);
+  --dsw-alias-settings-card-fill: var(--dsh-aqua-glass-card-dark);
+}
+
+/* Selected / resting picker cards themselves: belt and braces for markup that
+   puts the fill directly on the card instead of reading the token, plus the
+   frost the token swap alone would not add. `:not` keeps the inner parts
+   (name / head / main / desc / id / foot) out — they sit inside the card's
+   material and must not paint a second plate. */
+[data-dsh-aqua] [class*='cardActive'],
+[data-dsh-aqua] [class*='cardBroken'] {
+  background: var(--dsh-aqua-glass-card-light) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-light) !important;
+  backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.20) brightness(1.03);
+  -webkit-backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.20) brightness(1.03);
+}
+
+[data-dsh-aqua] body[data-ds-dark-theme] [class*='cardActive'],
+[data-dsh-aqua] body[data-ds-dark-theme] [class*='cardBroken'] {
+  background: var(--dsh-aqua-glass-card-dark) !important;
+  box-shadow: var(--dsh-aqua-glass-shadow-dark) !important;
+}
+
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [class*='cardActive'],
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] [class*='cardBroken'] {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* ---------- dsh-market cards: frosted glass where panes overlap ----------
