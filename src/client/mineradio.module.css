@@ -1921,8 +1921,11 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
 [data-dsh-aqua] [data-dsh-market-root] [class*='backupCard'],
 [data-dsh-aqua] [data-dsh-market-root] [class*='actionCardPkg'] {
   background: var(--dsh-aqua-glass-card-light) !important;
-  border-color: rgba(122, 86, 28, 0.28) !important;
-  box-shadow: var(--dsh-aqua-glass-shadow-light) !important;
+  /* NO border-color / box-shadow here on purpose: the shadow vars begin with
+     an `inset 0 0 0 1px` rim, and `[class*='card']`/`irow` also match every
+     INNER row of an installed-plugin card (title / version / desc / notes /
+     toggle). Painting a rim on each produced a grid of boxes. Background and
+     blur are enough — they merge into the parent's single glass plate. */
   backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.22) brightness(1.04) !important;
   -webkit-backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.22) brightness(1.04) !important;
 }
@@ -1933,8 +1936,6 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='backupCard'],
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='actionCardPkg'] {
   background: var(--dsh-aqua-glass-card-dark) !important;
-  border-color: rgba(0, 245, 212, 0.18) !important;
-  box-shadow: var(--dsh-aqua-glass-shadow-dark) !important;
 }
 
 /* Performance mode: no blur anywhere in the market, tint stays. */
