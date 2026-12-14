@@ -197,40 +197,14 @@
   backdrop-filter: none;
 }
 
-/* ---------- Global text legibility over the moving rainbow ----------
-   The three-hue ribbon is vivid by design; a bright stop drifting under a
-   glass pane used to wash out small text. Two non-invasive guards:
+/* ---------- Legibility over the moving rainbow ----------
+   A text-shadow approach was tried here and REVERTED: a light halo landed on
+   light ink under DSH's real DOM structure and nested spans each stamped a
+   halo, producing an outlined / double-vision look. Text legibility is now
+   handled by the neutral veil in the glass fill alone (below) — a stable,
+   scheme-toned base behind the text, with no effect on the glyphs themselves.
 
-     1. a soft contrast shadow on text ink (dark shadow for light ink in dark
-        mode, white halo for dark ink in light mode). Kept deliberately faint
-        so headings do not look outlined; it only buys contrast when a bright
-        stop passes behind. Code / terminal / markdown ink is excluded — a
-        halo there hurts rather than helps;
-     2. a neutral veil inside the glass fill, so the panel has a stable base
-        independent of which hue is behind it.
-
-   Both are gated on data-dsh-aqua (off == stock UI) and drop in performance
-   mode only for the (already cheap) shadow. ---------- */
-[data-dsh-aqua] {
-  --dsh-aqua-ink-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 1px rgb(0 0 0 / 0.35);
-}
-/* Light scheme = the html WITHOUT body[data-ds-dark-theme]. Dark (the
-   default [data-dsh-aqua] value above) uses a dark halo under light ink. */
-html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] {
-  --dsh-aqua-ink-shadow: 0 1px 2px rgb(255 255 255 / 0.5), 0 0 1px rgb(255 255 255 / 0.3);
-}
-
-[data-dsh-aqua] :is(p, span, a, button, small, li, h1, h2, h3, h4, h5, h6, label, time, strong, em)
-  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'])) {
-  text-shadow: var(--dsh-aqua-ink-shadow);
-}
-
-[data-dsh-aqua][data-dsh-aqua-perf='performance'] :is(p, span, a, button, small, li, h1, h2, h3, h4, h5, h6, label, time, strong, em)
-  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'])) {
-  text-shadow: none;
-}
-
-/* The stable neutral veil lives in the glass recipe itself so every pane
+   The stable neutral veil lives in the glass recipe itself so every pane
    inherits it without another layer: mix a trace of scheme ink into each
    card fill. Overriding the two card vars here keeps the existing shadow and
    blur rules untouched. */
