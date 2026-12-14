@@ -159,20 +159,27 @@
    Readability vocabulary (code / terminal / markdown / scrollbar /
    progress) is excluded outright — those keep their stock fill. */
 /* The word-root match is deliberately blunt, so it also lands on INNER PARTS
-   of a card that merely carry "card" in their class name — `cardName`,
-   `cardHead`, `cardMain`, `cardDesc`, `cardId`, `cardFoot`, `cardIdentity`.
-   Painting each of those with the family glass put a pale slab behind ordinary
-   text (measured on the agent-preset picker: the selected card's title, its
-   `standard` id and its body all grew their own plates). Those parts are
-   inside a surface that already carries the material, so they are excluded
-   here and keep their transparent fill. */
+   of a surface that merely carry "card" / "panel" / "menu" in their class name
+   — `cardName`, `panelBody`, `menuItem`, `barFill`, … (81 such leaf roots were
+   measured across the bundled DSH CSS; listing every one in :not() is a
+   never-ending game of whack-a-mole, so the material rule below deliberately
+   carries NO box-shadow).
+
+   Two deliberately different treatments:
+     - the translucent FILL and the BLUR are safe on a leaf: a tint plus a
+       soft blur behind plain text reads as part of the parent's glass, not as
+       its own object;
+     - the SHADOW and the RIM are what CREATE the "deliberate corners" — a
+       leaf with its own drop shadow and edge looks like a separate plate.
+   So the L1 fallback paints fill + blur only. The visible rim/shadow belongs
+   to the precise, container-level rules (role-census panes, composer, popover
+   containers), never to a blunt word-root match. */
 [data-dsh-aqua]
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
   :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
     /* inner parts of a card, not card faces */
     [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   background: var(--dsh-aqua-glass-card-light);
-  box-shadow: var(--dsh-aqua-glass-shadow-light);
   backdrop-filter: blur(calc(var(--dsh-aqua-blur, 24px) * 0.6)) saturate(1.12);
 }
 
@@ -181,7 +188,6 @@
   :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
     [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   background: var(--dsh-aqua-glass-card-dark);
-  box-shadow: var(--dsh-aqua-glass-shadow-dark);
 }
 
 [data-dsh-aqua][data-dsh-aqua-perf='performance']
