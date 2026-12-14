@@ -1853,7 +1853,7 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
        bloom behind the list does not eat their text.
    Both drop the blur under the performance gate. ---------- */
 [data-dsh-aqua] [data-dsh-market-root] [class*='fpOverlay'],
-[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPop'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPop']:not([class*='sponsorPopItem']):not([class*='sponsorPopLogo']):not([class*='sponsorPopName']):not([class*='sponsorPopScope']):not([class*='sponsorPopTitle']):not([class*='sponsorPopGrid']),
 [data-dsh-aqua] [data-dsh-market-root] [class*='fpDialog'],
 [data-dsh-aqua] [data-dsh-market-root] [class*='lightbox'],
 [data-dsh-aqua] [data-dsh-market-root] [class*='stickyHead'],
@@ -1869,7 +1869,7 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
 }
 
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='fpOverlay'],
-[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='sponsorPop'],
+[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='sponsorPop']:not([class*='sponsorPopItem']):not([class*='sponsorPopLogo']):not([class*='sponsorPopName']):not([class*='sponsorPopScope']):not([class*='sponsorPopTitle']):not([class*='sponsorPopGrid']),
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='fpDialog'],
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='lightbox'],
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='stickyHead'],
@@ -1880,6 +1880,40 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] [data-dsh-station-tuner
   background: var(--dsh-aqua-glass-card-dark) !important;
   border-color: rgba(0, 245, 212, 0.20) !important;
   box-shadow: var(--dsh-aqua-glass-shadow-dark) !important;
+}
+
+/* ONE glass per stack, not one per child. The sponsor popover's inner tiles
+   and logo plates sit on the single frosted container above; they need only
+   their text colour. Strip the plate/rim/shadow that the wide material rules
+   (and the host's own `.5px border`) put on them — that is what produced the
+   cage of deliberate-looking corners. The logo keeps its white brand plate,
+   which is artwork rather than a second glass layer, just without a rim. */
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopItem'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopGrid'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopName'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopScope'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopTitle'] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPopLogo'] {
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* The popover CONTAINER itself: pure glass, no drawn rim or drop shadow. The
+   host ships `.5px solid border-l3` plus two layered shadows; carried over to
+   the skin those read as a hard cage. The backdrop alone separates it from
+   what is underneath — that is the whole point of a frosted surface. */
+[data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPop']:not([class*='sponsorPopItem']):not([class*='sponsorPopLogo']):not([class*='sponsorPopName']):not([class*='sponsorPopScope']):not([class*='sponsorPopTitle']):not([class*='sponsorPopGrid']) {
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* List cards and their larger relatives: material, but not the overlay weight.
