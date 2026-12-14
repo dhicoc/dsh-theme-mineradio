@@ -507,6 +507,33 @@ const SCENE_BUNDLES: Record<ScenePreset, SceneBundle> = {
   },
 }
 
+/* ---- Rainbow shuffle: a fresh random three-colour combination every few
+   seconds, eased into place rather than jumped to. The triad is three
+   independent hues (not a fixed 120° spread) with a minimum separation so
+   the mix never collapses to near-identical colours. ---- */
+/** How long a combination is held before a new random one is drawn (ms). */
+const RAINBOW_SHUFFLE_MS = 6000
+/** How long the cross-fade from one triad to the next takes (ms). */
+const RAINBOW_EASE_MS = 1600
+/** Minimum circular separation between any two hues in one triad (degrees). */
+const RAINBOW_MIN_GAP = 55
+/** Shortest signed arc from `a` to `b` in [-180, 180]. */
+function hueArc(a: number, b: number): number {
+  const d = ((b - a) % 360 + 360) % 360
+  return d > 180 ? d - 360 : d
+}
+/** Draw three random hues at least RAINBOW_MIN_GAP apart (bounded attempts). */
+function randomTriad(): [number, number, number] {
+  const out: number[] = []
+  for (let tries = 0; out.length < 3 && tries < 200; tries++) {
+    const h = Math.random() * 360
+    if (out.every((o) => Math.abs(hueArc(o, h)) >= RAINBOW_MIN_GAP)) out.push(h)
+  }
+  // Degenerate fallback (practically unreachable) — fall back to an even spread.
+  while (out.length < 3) out.push((out.length * 120) % 360)
+  return [out[0], out[1], out[2]]
+}
+
 /** Which scene the current knobs match, or null after a manual tweak. */
 export function matchScenePreset(settings: Pick<MineradioSettings, keyof SceneBundle>): ScenePreset | null {
   // The rainbow scene is the ONLY bundle whose `rainbow` flag is true, and
@@ -969,8 +996,13 @@ export class MineradioLayer {
   private extractedHue: number | undefined
   /** Wallpaper source the extracted hue was computed from (guards re-reads). */
   private extractedWallpaper: string | undefined
-  /** Live rainbow hue, only while the rainbow scene is on. Not persisted. */
-  private rainbowHue = 0
+  /** Live rainbow triad + cross-fade state, only while the scene is on. Not persisted. */
+  private rainbowTriad: [number, number, number] = [0, 120, 240]
+  private rainbowFrom: [number, number, number] = [0, 120, 240]
+  private rainbowTo: [number, number, number] = [0, 120, 240]
+  private rainbowBlend = 1
+  private rainbowShuffleAt = 0
+  private rainbowTuneAt = 0
   private rainbowRaf = 0
   private readonly ctx: Context
 
@@ -1928,18 +1960,19 @@ export class MineradioLayer {
     // the depth lives in the colors, so the canvas needs no global filter.
     // The rainbow scene drifts its own hue; the stored fluidHue knob stays
     // byte-stable so scenes and presets keep their exact colors.
-    const hue = ((this.settings.rainbow ? this.rainbowHue : this.settings.fluidHue) % 360 + 360) % 360
+    const hue = ((this.settings.fluidHue) % 360 + 360) % 360
     const depth = this.settings.rainbow ? Math.max(this.settings.fluidDepth, 22) : this.settings.fluidDepth
     const tones = fluidToneColors(this.dark, hue, depth)
     if (!this.settings.rainbow) return { ...SITE_FLUID_PARAMS, ...tones }
-    // Rainbow uses a dedicated VIVID palette: three hues 120° apart at equal
-    // saturation/lightness. The legibility palette above crushes the third
-    // stop to near-black, which made the ribbon read as only orange + green;
-    // here all three stay bright so the tie-dye actually shows every colour.
-    return { ...SITE_FLUID_PARAMS, ...vividRainbowColors(hue, depth) }
+    // Rainbow uses a dedicated VIVID palette fed by the live shuffled triad —
+    // three independent hues at equal saturation/lightness, redrawn every few
+    // seconds. The legibility palette above crushes its third stop to
+    // near-black, so it would hide one colour of the mix.
+    return { ...SITE_FLUID_PARAMS, ...vividRainbowColors(this.rainbowTriad, depth) }
   }
 
-  /** Slow hue walk for the rainbow scene. Does not rewrite the stored knob. */
+  /** Periodically draw a fresh random three-colour combination and ease into
+   *  it. Does not rewrite the stored knob. */
   private syncRainbowDrift(): void {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const should = this.enabled && this.settings.rainbow && this.settings.background === 'fluid' && !reduced
@@ -1948,14 +1981,34 @@ export class MineradioLayer {
       return
     }
     if (this.rainbowRaf !== 0) return
-    this.rainbowHue = this.settings.fluidHue
-    let last = 0
+    const base = this.settings.fluidHue
+    this.rainbowTriad = [base, base + 120, base + 240]
+    this.rainbowFrom = [...this.rainbowTriad] as [number, number, number]
+    this.rainbowTo = [...this.rainbowTriad] as [number, number, number]
+    this.rainbowBlend = 1
+    const started = performance.now()
+    this.rainbowShuffleAt = started
+    this.rainbowTuneAt = 0
+    const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
     const tick = (now: number): void => {
       this.rainbowRaf = requestAnimationFrame(tick)
-      if (now - last < 80) return
-      last = now
-      this.rainbowHue = (this.rainbowHue + 0.35) % 360
-      this.applyFluidPalettes()
+      // Start a new cross-fade when the held combination has been shown long
+      // enough and the previous ease has settled.
+      if (this.rainbowBlend >= 1 && now - this.rainbowShuffleAt >= RAINBOW_SHUFFLE_MS) {
+        this.rainbowFrom = [...this.rainbowTriad] as [number, number, number]
+        this.rainbowTo = randomTriad()
+        this.rainbowTuneAt = now
+        this.rainbowBlend = 0
+        this.rainbowShuffleAt = now
+      }
+      if (this.rainbowBlend < 1) {
+        const t = Math.min(1, (now - this.rainbowTuneAt) / RAINBOW_EASE_MS)
+        const k = ease(t)
+        this.rainbowTriad = this.rainbowTo.map((to, i) =>
+          this.rainbowFrom[i] + hueArc(this.rainbowFrom[i], to) * k) as [number, number, number]
+        this.rainbowBlend = t
+        this.applyFluidPalettes()
+      }
     }
     this.rainbowRaf = requestAnimationFrame(tick)
   }

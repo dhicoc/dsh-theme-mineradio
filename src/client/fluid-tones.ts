@@ -74,18 +74,22 @@ export function fluidHueSwatch(hue: number): string {
  * a three-hue rainbow the third colour vanished and the board only ever read
  * as two colours (orange + green). This backdrop palette keeps all three
  * stops at the same high saturation and lightness so every hue is equally
- * visible when the shader mixes them — that is the tie-dye ribbon. `depth`
- * nudges lightness so the knob still controls how bright the wash reads.
+ * visible when the shader mixes them — that is the tie-dye ribbon.
+
+ * The three hues are passed in independently so the scene can shuffle to a
+ * fresh random combination every few seconds instead of a fixed 120° triad.
+ * `depth` nudges lightness so the knob still controls how bright the wash
+ * reads.
  */
-export function vividRainbowColors(hue: number, depth: number): FluidToneColors {
-  const h = ((hue % 360) + 360) % 360
+export function vividRainbowColors(hues: readonly [number, number, number], depth: number): FluidToneColors {
   const d = Math.min(1, Math.max(0, depth / 100))
   // 0.44 → 0.62 lightness across the knob: vivid even at the default (24 →
   // ~0.48), brighter as the knob rises; never so pale it washes out.
   const light = 0.44 + 0.18 * d
+  const norm = (h: number): number => ((h % 360) + 360) % 360
   return {
-    color1: hsl(h, 0.9, light),
-    color2: hsl((h + 120) % 360, 0.9, light),
-    color3: hsl((h + 240) % 360, 0.9, light),
+    color1: hsl(norm(hues[0]), 0.9, light),
+    color2: hsl(norm(hues[1]), 0.9, light),
+    color3: hsl(norm(hues[2]), 0.9, light),
   }
 }
