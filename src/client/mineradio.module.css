@@ -197,6 +197,58 @@
   backdrop-filter: none;
 }
 
+/* ---------- Global text legibility over the moving rainbow ----------
+   The three-hue ribbon is vivid by design; a bright stop drifting under a
+   glass pane used to wash out small text. Two non-invasive guards:
+
+     1. a soft contrast shadow on text ink (dark shadow for light ink in dark
+        mode, white halo for dark ink in light mode). Kept deliberately faint
+        so headings do not look outlined; it only buys contrast when a bright
+        stop passes behind. Code / terminal / markdown ink is excluded — a
+        halo there hurts rather than helps;
+     2. a neutral veil inside the glass fill, so the panel has a stable base
+        independent of which hue is behind it.
+
+   Both are gated on data-dsh-aqua (off == stock UI) and drop in performance
+   mode only for the (already cheap) shadow. ---------- */
+[data-dsh-aqua] {
+  --dsh-aqua-ink-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 1px rgb(0 0 0 / 0.35);
+}
+/* Light scheme = the html WITHOUT body[data-ds-dark-theme]. Dark (the
+   default [data-dsh-aqua] value above) uses a dark halo under light ink. */
+html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua] {
+  --dsh-aqua-ink-shadow: 0 1px 2px rgb(255 255 255 / 0.5), 0 0 1px rgb(255 255 255 / 0.3);
+}
+
+[data-dsh-aqua] :is(p, span, a, button, small, li, h1, h2, h3, h4, h5, h6, label, time, strong, em)
+  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'])) {
+  text-shadow: var(--dsh-aqua-ink-shadow);
+}
+
+[data-dsh-aqua][data-dsh-aqua-perf='performance'] :is(p, span, a, button, small, li, h1, h2, h3, h4, h5, h6, label, time, strong, em)
+  :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'])) {
+  text-shadow: none;
+}
+
+/* The stable neutral veil lives in the glass recipe itself so every pane
+   inherits it without another layer: mix a trace of scheme ink into each
+   card fill. Overriding the two card vars here keeps the existing shadow and
+   blur rules untouched. */
+[data-dsh-aqua] {
+  --dsh-aqua-glass-card-light:
+    linear-gradient(rgb(31 26 20 / 0.05), rgb(31 26 20 / 0.05)),
+    linear-gradient(rgba(255 255 255 / var(--dsh-aqua-frost-white, 0)), rgba(255 255 255 / var(--dsh-aqua-frost-white, 0))),
+    radial-gradient(circle at 16% 0%, rgb(255 255 255 / calc(0.38 * var(--dsh-aqua-frost, 1))), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgb(154 111 44 / calc(0.16 * var(--dsh-aqua-frost, 1))), transparent 36%),
+    linear-gradient(145deg, rgb(244 210 138 / calc(0.16 * var(--dsh-aqua-frost, 1))), rgb(255 252 246 / calc(0.78 * var(--dsh-aqua-frost, 1))) 42%, rgb(250 246 238 / calc(0.82 * var(--dsh-aqua-frost, 1))));
+  --dsh-aqua-glass-card-dark:
+    linear-gradient(rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.035)),
+    linear-gradient(rgba(255 255 255 / var(--dsh-aqua-frost-white, 0)), rgba(255 255 255 / var(--dsh-aqua-frost-white, 0))),
+    radial-gradient(circle at 16% 0%, rgb(255 255 255 / calc(0.10 * var(--dsh-aqua-frost, 1))), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgb(0 245 212 / calc(0.12 * var(--dsh-aqua-frost, 1))), transparent 36%),
+    linear-gradient(145deg, rgb(0 245 212 / calc(0.115 * var(--dsh-aqua-frost, 1))), rgb(12 13 18 / calc(0.70 * var(--dsh-aqua-frost, 1))) 42%, rgb(2 3 5 / calc(0.66 * var(--dsh-aqua-frost, 1))));
+}
+
 /* Surface audit (console: __mineradioAudit()): gold dashed outline on
    every element the scanner flagged as an un-adapted opaque slab. Only
    renders while the audit attribute is on <html>, so zero cost otherwise. */

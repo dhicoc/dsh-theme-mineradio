@@ -6,10 +6,10 @@
 **Mineradio** 是一套为 DeepSeek Harness Web UI 打造的影院级玻璃拟态主题——对 Mineradio「私人视觉电台」气质的忠实移植。顶栏、侧栏、输入框、状态行与轨迹视图都化作近黑演播室背景上一块块温暖的香槟金玻璃。你可以把视频设为壁纸，一键关闭后原样还原官方界面，无需改动 DSH 任何源码。
 
 <p align="center">
-  <img src="assets/preview.gif" alt="Mineradio 深色演播室：香槟流体、青绿玻璃侧栏、漂浮发送栏" width="720">
+  <img src="docs/preview-rainbow.png" alt="Mineradio 彩虹场景：三色随机扎染流体在毛玻璃面板后流动，插件市场卡片与 DSH 侧栏同轴" width="860">
 </p>
 
-<p align="center"><em>深色演播室：青绿玻璃压在香槟金流体上，发送栏浮在液体里。</em></p>
+<p align="center"><em>彩虹场景 + 炫：三色随机组合每 6 秒换一组，在毛玻璃后流动；所有第三方面板同享这套材质。</em></p>
 
 ## 截图
 
