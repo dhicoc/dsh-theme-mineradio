@@ -67,3 +67,25 @@ export function fluidHueSwatch(hue: number): string {
   const h = (((hue % 360) + 360) % 360)
   return hsl(h, 0.85, 0.55)
 }
+
+/**
+ * Vivid three-stop palette for the RAINBOW scene. `fluidToneColors` is tuned
+ * for chat legibility — its third stop is near-black (lightness 0.075), so on
+ * a three-hue rainbow the third colour vanished and the board only ever read
+ * as two colours (orange + green). This backdrop palette keeps all three
+ * stops at the same high saturation and lightness so every hue is equally
+ * visible when the shader mixes them — that is the tie-dye ribbon. `depth`
+ * nudges lightness so the knob still controls how bright the wash reads.
+ */
+export function vividRainbowColors(hue: number, depth: number): FluidToneColors {
+  const h = ((hue % 360) + 360) % 360
+  const d = Math.min(1, Math.max(0, depth / 100))
+  // 0.44 → 0.62 lightness across the knob: vivid even at the default (24 →
+  // ~0.48), brighter as the knob rises; never so pale it washes out.
+  const light = 0.44 + 0.18 * d
+  return {
+    color1: hsl(h, 0.9, light),
+    color2: hsl((h + 120) % 360, 0.9, light),
+    color3: hsl((h + 240) % 360, 0.9, light),
+  }
+}

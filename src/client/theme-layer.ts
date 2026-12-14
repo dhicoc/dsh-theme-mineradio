@@ -15,7 +15,7 @@ import type { ThemeTokenOverrides } from '@deepseek-ai/dsh-client-ui-theme/clien
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import { ensureAmbientScene, removeAmbientScene, ensurePageFades, removePageFades } from './critters.ts'
 import { attachFluidShader, SITE_FLUID_PARAMS, type FluidParams, type FluidShaderHandle } from './fluid-shader.ts'
-import { fluidToneColors, HUE_BASE } from './fluid-tones.ts'
+import { fluidToneColors, vividRainbowColors, HUE_BASE } from './fluid-tones.ts'
 import { deleteVideoBlob, loadVideoBlob, loadVideoHandle } from './wallpaper-store.ts'
 import { attachFluidInteractions } from './fluid-interactions.ts'
 import { startSeamStamper } from './seam-stamper.ts'
@@ -1932,11 +1932,11 @@ export class MineradioLayer {
     const depth = this.settings.rainbow ? Math.max(this.settings.fluidDepth, 22) : this.settings.fluidDepth
     const tones = fluidToneColors(this.dark, hue, depth)
     if (!this.settings.rainbow) return { ...SITE_FLUID_PARAMS, ...tones }
-    // Three stops 120° apart so the board reads as a drifting ribbon, not a
-    // single tint. Saturation stays modest so chat ink still wins.
-    const mid = fluidToneColors(this.dark, hue + 120, depth)
-    const far = fluidToneColors(this.dark, hue + 240, depth)
-    return { ...SITE_FLUID_PARAMS, color1: tones.color1, color2: mid.color2, color3: far.color3 }
+    // Rainbow uses a dedicated VIVID palette: three hues 120° apart at equal
+    // saturation/lightness. The legibility palette above crushes the third
+    // stop to near-black, which made the ribbon read as only orange + green;
+    // here all three stay bright so the tie-dye actually shows every colour.
+    return { ...SITE_FLUID_PARAMS, ...vividRainbowColors(hue, depth) }
   }
 
   /** Slow hue walk for the rainbow scene. Does not rewrite the stored knob. */
