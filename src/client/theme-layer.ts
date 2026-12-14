@@ -296,9 +296,14 @@ interface TextInkPalette {
 
 function textInkPalette(style: TextStyle, customColor = '#F2F0EA'): { light: TextInkPalette; dark: TextInkPalette } {
   if (style === 'champagne') {
+    // Neutral ink ladder: every step is the SAME near-neutral hue, differing
+    // only in lightness. The earlier palette carried a warm-brown cast in
+    // secondary/tertiary and a gold `bluish`, which read as different colours
+    // next to the neutral-white primary (most visible over the rainbow). One
+    // hue + stepped lightness keeps the hierarchy without the colour clash.
     return {
-      light: { primary: '#1F1A14', secondary: '#4A4030', tertiary: '#675A45', caption: '#7A6C54', dimmed: '#A89880', bluish: '#8A6420', primaryDimmed: '#3A2E18' },
-      dark: { primary: '#F2F0EA', secondary: '#CBC4B8', tertiary: '#98917F', caption: '#7A7468', dimmed: '#5A564C', bluish: '#E8CEA0', primaryDimmed: '#EADFC6' },
+      light: { primary: '#1B1B1D', secondary: '#3C3C40', tertiary: '#5A5A60', caption: '#6E6E74', dimmed: '#9A9AA0', bluish: '#4A4A50', primaryDimmed: '#2A2A2E' },
+      dark: { primary: '#F2F2F4', secondary: '#CFCFD4', tertiary: '#A0A0A6', caption: '#828288', dimmed: '#5E5E64', bluish: '#B8B8BE', primaryDimmed: '#E4E4E8' },
     }
   }
   if (style === 'custom') {
