@@ -1857,7 +1857,6 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
 [data-dsh-aqua] [data-dsh-market-root] [class*='sponsorPop']:not([class*='sponsorPopItem']):not([class*='sponsorPopLogo']):not([class*='sponsorPopName']):not([class*='sponsorPopScope']):not([class*='sponsorPopTitle']):not([class*='sponsorPopGrid']),
 [data-dsh-aqua] [data-dsh-market-root] [class*='fpDialog'],
 [data-dsh-aqua] [data-dsh-market-root] [class*='lightbox'],
-[data-dsh-aqua] [data-dsh-market-root] [class*='stickyHead'],
 [data-dsh-aqua] [data-dsh-market-root] [class*='opPanel'],
 [data-dsh-aqua] [data-dsh-market-root] [class*='notice'],
 [data-dsh-aqua] [data-dsh-market-root] [class*='moveNotice'],
@@ -1873,7 +1872,6 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='sponsorPop']:not([class*='sponsorPopItem']):not([class*='sponsorPopLogo']):not([class*='sponsorPopName']):not([class*='sponsorPopScope']):not([class*='sponsorPopTitle']):not([class*='sponsorPopGrid']),
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='fpDialog'],
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='lightbox'],
-[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='stickyHead'],
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='opPanel'],
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='notice'],
 [data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='moveNotice'],
@@ -1917,6 +1915,22 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
   box-shadow: none !important;
 }
 
+/* Sticky page furniture is STRUCTURE, not a floating layer. The market's
+   `head` / `stickyHead` paint `--dsw-alias-bg-base` (an opaque slab) and the
+   plugin page stacks two of them (the Plugins page and the Market page each
+   render their own), so giving them a material produced two overlapping
+   glass rims at the top. They are made fully transparent here instead: the
+   page's single background shows through, and the tab row keeps only its own
+   inner pill. */
+[data-dsh-aqua] [data-dsh-market-root] [class*='stickyHead'],
+[data-dsh-aqua] [data-dsh-market-root] [class*='panelHost'] > [class*='head'] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* Installed-plugin cards are NOT painted here — deliberately. The market's
    own CSS already gives each card one surface through the shared `--dsw-alias-*`
    tokens (which the theme maps to glass). Every extra `[class*='card']`/`irow`
@@ -1930,7 +1944,6 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
 [data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='sponsorPop'],
 [data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='fpDialog'],
 [data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='lightbox'],
-[data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='stickyHead'],
 [data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='opPanel'],
 [data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='notice'],
 [data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='card'],
