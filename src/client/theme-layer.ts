@@ -509,6 +509,15 @@ const SCENE_BUNDLES: Record<ScenePreset, SceneBundle> = {
 
 /** Which scene the current knobs match, or null after a manual tweak. */
 export function matchScenePreset(settings: Pick<MineradioSettings, keyof SceneBundle>): ScenePreset | null {
+  // The rainbow scene is the ONLY bundle whose `rainbow` flag is true, and
+  // that single boolean is what actually drives the mixed three-hue ribbon
+  // and its drift. The other 11 knobs are pure cosmetics on top of it.
+  // Requiring all 12 to match exactly used to drop the highlight the moment
+  // the user tuned a knob (text style, blur, hue…) — it looked like the
+  // rainbow scene had been lost even though the multicolour drift was still
+  // running. Treat `rainbow` as authoritative for this one scene; the four
+  // single-hue scenes keep their full exact-match discrimination below.
+  if (settings.rainbow) return 'rainbow'
   for (const id of Object.keys(SCENE_BUNDLES) as ScenePreset[]) {
     const bundle = SCENE_BUNDLES[id]
     if (
