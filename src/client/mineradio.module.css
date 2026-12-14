@@ -177,6 +177,9 @@
 [data-dsh-aqua]
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
   :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
+    /* The community market paints its OWN surfaces via --dsw-alias tokens
+       (mapped to glass); L1 must not add a second fill to its inner rows. */
+    [data-dsh-market-root], [data-dsh-market-root] *,
     /* inner parts of a card, not card faces */
     [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   background: var(--dsh-aqua-glass-card-light);
@@ -186,6 +189,7 @@
 [data-dsh-aqua] body[data-ds-dark-theme]
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
   :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
+    [data-dsh-market-root], [data-dsh-market-root] *,
     [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   background: var(--dsh-aqua-glass-card-dark);
 }
@@ -193,6 +197,7 @@
 [data-dsh-aqua][data-dsh-aqua-perf='performance']
   :is([class*='panel'], [class*='Panel'], [class*='card'], [class*='Card'], [class*='bar'], [class*='Bar'], [class*='menu'], [class*='Menu'], [class*='dialog'], [class*='Dialog'], [class*='popover'], [class*='Popover'], [class*='dropdown'], [class*='Dropdown'], [class*='sheet'], [class*='Sheet'], [class*='drawer'], [class*='Drawer'], [class*='modal'], [class*='Modal'], [class*='banner'], [class*='Banner'], [class*='tip'], [class*='Tip'], [class*='pill'], [class*='Pill'], [class*='toast'], [class*='Toast'])
   :where(:not([class*='code'], [class*='Code'], [class*='terminal'], [class*='Terminal'], [class*='xterm'], [class*='markdown'], [class*='Markdown'], [class*='scroll'], [class*='Scroll'], [class*='progress'], [class*='Progress'], [data-sidebar-right-panel],
+    [data-dsh-market-root], [data-dsh-market-root] *,
     [class*='cardName'], [class*='cardHead'], [class*='cardMain'], [class*='cardDesc'], [class*='cardId'], [class*='cardFoot'], [class*='cardIdentity'], [class*='cardBody'], [class*='cardTitle'], [class*='cardText'], [class*='cardLabel'], [class*='cardMeta'], [class*='cardActions'], [class*='cardEnd'])) {
   backdrop-filter: none;
 }
@@ -1912,31 +1917,13 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
   box-shadow: none !important;
 }
 
-/* List cards and their larger relatives: material, but not the overlay weight.
-   `:not` keeps the market's inner text parts (name / desc / meta / tags) from
-   growing a plate of their own — the same mistake the built-in market had. */
-[data-dsh-aqua] [data-dsh-market-root] [class*='card']:not([class*='cardName'], [class*='cardDesc'], [class*='cardMeta'], [class*='cardTitle'], [class*='cardBody'], [class*='cardText'], [class*='cardHead'], [class*='cardFoot'], [class*='cardShot'], [class*='cardTag']),
-[data-dsh-aqua] [data-dsh-market-root] [class*='irow']:not([class*='irowStatus']),
-[data-dsh-aqua] [data-dsh-market-root] [class*='groupRow'],
-[data-dsh-aqua] [data-dsh-market-root] [class*='backupCard'],
-[data-dsh-aqua] [data-dsh-market-root] [class*='actionCardPkg'] {
-  background: var(--dsh-aqua-glass-card-light) !important;
-  /* NO border-color / box-shadow here on purpose: the shadow vars begin with
-     an `inset 0 0 0 1px` rim, and `[class*='card']`/`irow` also match every
-     INNER row of an installed-plugin card (title / version / desc / notes /
-     toggle). Painting a rim on each produced a grid of boxes. Background and
-     blur are enough — they merge into the parent's single glass plate. */
-  backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.22) brightness(1.04) !important;
-  -webkit-backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.22) brightness(1.04) !important;
-}
-
-[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='card']:not([class*='cardName'], [class*='cardDesc'], [class*='cardMeta'], [class*='cardTitle'], [class*='cardBody'], [class*='cardText'], [class*='cardHead'], [class*='cardFoot'], [class*='cardShot'], [class*='cardTag']),
-[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='irow']:not([class*='irowStatus']),
-[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='groupRow'],
-[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='backupCard'],
-[data-dsh-aqua] body[data-ds-dark-theme] [data-dsh-market-root] [class*='actionCardPkg'] {
-  background: var(--dsh-aqua-glass-card-dark) !important;
-}
+/* Installed-plugin cards are NOT painted here — deliberately. The market's
+   own CSS already gives each card one surface through the shared `--dsw-alias-*`
+   tokens (which the theme maps to glass). Every extra `[class*='card']`/`irow`
+   rule instead matches the card's INNER rows (title / version / desc / notes /
+   toggle) and paints each one, which reads as a stack of coloured bands. Only
+   the true FLOATING layers above (popovers, sticky head) get a material from
+   this theme; list cards keep the market's single native surface. */
 
 /* Performance mode: no blur anywhere in the market, tint stays. */
 [data-dsh-aqua][data-dsh-aqua-perf='performance'] [data-dsh-market-root] [class*='fpOverlay'],
