@@ -220,6 +220,18 @@
   background: transparent !important;
 }
 
+/* Same sticky bar's compact divider: the stock 0.5px border-bottom spans the
+   full page width and reads as a hard line through the glass. Drop it — the
+   theme has no dividers, only surfaces. */
+[data-dsh-aqua] [class*='pageBar']::after,
+[data-dsh-aqua] [class*='pageBar'][data-natural]::after,
+[data-dsh-aqua] [class*='pageBar'][data-compact]::after {
+  border-bottom: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  content: none !important;
+}
+
 /* ---------- Legibility over the moving rainbow ----------
    A text-shadow approach was tried here and REVERTED: a light halo landed on
    light ink under DSH's real DOM structure and nested spans each stamped a
@@ -261,7 +273,7 @@
    z-index 8 (not 6) keeps it above the markdown CodeBlock sticky banner,
    which the stock UI stacks at z-index 6 —otherwise a code block's copy
    button row slides OVER the header and drifts as it scrolls past. */
-[data-dsh-float] [data-phase='active'] header[data-window-drag] {
+[data-dsh-float] [data-phase='active'] header[data-window-drag]:not([class*='pageHead']) {
   position: relative;
   z-index: 8;
 }
@@ -936,7 +948,7 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
 /* ---------- Session header: a detached glass card, same recipe as the
    composer. The bottom edge opens into the chat —no bottom border and a
    shallow shadow, so the original header/chat divider line is gone. ---------- */
-[data-dsh-float] header[data-window-drag] {
+[data-dsh-float] header[data-window-drag]:not([class*='pageHead']) {
   margin: 12px 16px 0;
   padding: 10px 16px 8px;
   border: 1px solid rgba(122, 86, 28, 0.34);
@@ -947,11 +959,11 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
   backdrop-filter: blur(var(--dsh-aqua-blur, 22px)) saturate(1.22) brightness(1.04);
 }
 
-[data-dsh-float] header[data-window-drag]::after {
+[data-dsh-float] header[data-window-drag]:not([class*='pageHead'])::after {
   display: none;
 }
 
-[data-dsh-float] body[data-ds-dark-theme] header[data-window-drag] {
+[data-dsh-float] body[data-ds-dark-theme] header[data-window-drag]:not([class*='pageHead']) {
   border-color: rgba(0, 245, 212, 0.22);
   border-bottom-color: transparent;
   background: var(--dsh-aqua-glass-card-dark);
@@ -962,10 +974,10 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
    header card steps right (28px inset = 16px clear of the rail's edge) —
    the sidebar keeps its geometry, the top bar does the adjusting.
    Windows titlebar has 0px rail when collapsed, so no shift needed. */
-[data-dsh-float] [data-dsh-frame][data-sidebar-collapsed] header[data-window-drag] {
+[data-dsh-float] [data-dsh-frame][data-sidebar-collapsed] header[data-window-drag]:not([class*='pageHead']) {
   margin-left: 28px;
 }
-[data-windows-titlebar][data-dsh-float] [data-dsh-frame][data-sidebar-collapsed] header[data-window-drag] {
+[data-windows-titlebar][data-dsh-float] [data-dsh-frame][data-sidebar-collapsed] header[data-window-drag]:not([class*='pageHead']) {
   margin-left: 16px;
 }
 
@@ -1599,7 +1611,7 @@ html:not(:has(body[data-ds-dark-theme])) [data-dsh-aqua][data-dsh-float] [data-d
    inner composer/stats keep backdrop-filter:none (their higher-specificity
    fused rules still win); the slab itself carries it. ---------- */
 [data-dsh-float][data-dsh-dispersion] [data-composer-card]::before,
-[data-dsh-float][data-dsh-dispersion] header[data-window-drag],
+[data-dsh-float][data-dsh-dispersion] header[data-window-drag]:not([class*='pageHead']),
 [data-dsh-float][data-dsh-dispersion] [data-dsh-trajectory],
 [data-dsh-float][data-dsh-dispersion] [data-dsh-stats],
 [data-dsh-float][data-dsh-dispersion] [data-dsh-inputbar]:has([data-dsh-stats])::before {
